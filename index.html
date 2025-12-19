@@ -33,6 +33,33 @@
       } else {
         document.getElementById("status").textContent = "Opened outside Telegram.";
       }
+      <hr/>
+      <input id="taskText" placeholder="Например: Позвонить клиенту в 18:00"
+             style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;" />
+      <button id="sendBtn" style="width:100%;margin-top:10px;">Отправить задачу</button>
+      
+      <script>
+        const API_BASE = "https://hand-assist-backend.onrender.com";
+      
+        document.getElementById("sendBtn").onclick = async () => {
+          const text = document.getElementById("taskText").value.trim();
+          if (!text) return;
+      
+          const r = await fetch(API_BASE + "/task", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({text})
+          });
+      
+          if (r.ok) {
+            document.getElementById("taskText").value = "";
+            alert("Отправлено");
+          } else {
+            const t = await r.text();
+            alert("Ошибка: " + t);
+          }
+        };
+      </script>
     </script>
   </body>
 </html>

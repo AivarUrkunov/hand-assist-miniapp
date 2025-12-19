@@ -5,13 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hand Assist</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 16px; margin: 0; }
+      .card { padding: 12px; border-radius: 12px; }
+      button { padding: 12px 14px; border-radius: 10px; border: 0; font-size: 16px; }
+    </style>
   </head>
   <body>
     <h1>Hand Assist</h1>
-    <p>If you see this inside Telegram — it works.</p>
+    <div id="status" class="card">Loading…</div>
+
     <script>
-      if (window.Telegram && window.Telegram.WebApp) {
-        window.Telegram.WebApp.expand();
+      const tg = window.Telegram?.WebApp;
+      if (tg) {
+        tg.expand();
+        const bg = tg.themeParams?.bg_color || "#ffffff";
+        const text = tg.themeParams?.text_color || "#000000";
+        const hint = tg.themeParams?.hint_color || "#777777";
+        const card = tg.themeParams?.secondary_bg_color || (tg.colorScheme === "dark" ? "#222222" : "#f3f3f3");
+
+        document.body.style.background = bg;
+        document.body.style.color = text;
+
+        const el = document.getElementById("status");
+        el.style.background = card;
+        el.innerHTML = `Opened in Telegram. Theme: <b>${tg.colorScheme}</b><br><span style="color:${hint}">Next: create a task.</span>`;
+      } else {
+        document.getElementById("status").textContent = "Opened outside Telegram.";
       }
     </script>
   </body>

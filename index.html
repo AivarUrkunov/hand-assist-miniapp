@@ -4,62 +4,90 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hand Assist</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <!-- Telegram рекомендует подключать скрипт в <head> до других -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script> <!-- [web:9] -->
+
     <style>
       body { font-family: Arial, sans-serif; padding: 16px; margin: 0; }
       .card { padding: 12px; border-radius: 12px; }
-      button { padding: 12px 14px; border-radius: 10px; border: 0; font-size: 16px; }
+      .spacer { height: 12px; }
+      input {
+        width: 100%;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #999;
+        font-size: 16px;
+        box-sizing: border-box;
+      }
+      button {
+        width: 100%;
+        margin-top: 10px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 0;
+        font-size: 16px;
+      }
     </style>
   </head>
+
   <body>
     <h1>Hand Assist</h1>
+
     <div id="status" class="card">Loading…</div>
 
+    <div class="spacer"></div>
+    <hr />
+
+    <input id="taskText" placeholder="Например: Позвонить клиенту в 18:00" />
+    <button id="sendBtn">Отправить задачу</button>
+
     <script>
-      const tg = window.Telegram?.WebApp;
+      const API_BASE = "https://hand-assist-backend.onrender.com";
+
+      // 1) Подстройка под тему Telegram
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
       if (tg) {
         tg.expand();
-        const bg = tg.themeParams?.bg_color || "#ffffff";
-        const text = tg.themeParams?.text_color || "#000000";
-        const hint = tg.themeParams?.hint_color || "#777777";
-        const card = tg.themeParams?.secondary_bg_color || (tg.colorScheme === "dark" ? "#222222" : "#f3f3f3");
+
+        const bg = (tg.themeParams && tg.themeParams.bg_color) || "#ffffff";
+        const text = (tg.themeParams && tg.themeParams.text_color) || "#000000";
+        const hint = (tg.themeParams && tg.themeParams.hint_color) || "#777777";
+        const card =
+          (tg.themeParams && tg.themeParams.secondary_bg_color) ||
+          (tg.colorScheme === "dark" ? "#222222" : "#f3f3f3");
 
         document.body.style.background = bg;
         document.body.style.color = text;
 
         const el = document.getElementById("status");
         el.style.background = card;
-        el.innerHTML = `Opened in Telegram. Theme: <b>${tg.colorScheme}</b><br><span style="color:${hint}">Next: create a task.</span>`;
+        el.innerHTML =
+          `Opened in Telegram. Theme: <b>${tg.colorScheme}</b><br>` +
+          `<span style="color:${hint}">Next: create a task.</span>`;
       } else {
         document.getElementById("status").textContent = "Opened outside Telegram.";
       }
-      <hr/>
-      <input id="taskText" placeholder="Например: Позвонить клиенту в 18:00"
-             style="width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;" />
-      <button id="sendBtn" style="width:100%;margin-top:10px;">Отправить задачу</button>
-      
-      <script>
-        const API_BASE = "https://hand-assist-backend.onrender.com";
-      
-        document.getElementById("sendBtn").onclick = async () => {
-          const text = document.getElementById("taskText").value.trim();
-          if (!text) return;
-      
-          const r = await fetch(API_BASE + "/task", {
-            method: "POST",
-            headers: {"Content-Type":"application/json"},
-            body: JSON.stringify({text})
-          });
-      
-          if (r.ok) {
-            document.getElementById("taskText").value = "";
-            alert("Отправлено");
-          } else {
-            const t = await r.text();
-            alert("Ошибка: " + t);
-          }
-        };
-      </script>
+
+      // 2) Отправка задачи на backend
+      document.getElementById("sendBtn").onclick = async () => {
+        const text = document.getElementById("taskText").value.trim();
+        if (!text) return;
+
+        const r = await fetch(API_BASE + "/task", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+
+        if (r.ok) {
+          document.getElementById("taskText").value = "";
+          alert("Отправлено");
+        } else {
+          const t = await r.text();
+          alert("Ошибка: " + t);
+        }
+      };
     </script>
   </body>
 </html>
